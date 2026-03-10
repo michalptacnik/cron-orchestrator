@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PID_FILE="/tmp/cron-station.pid"
+LOG_FILE="/tmp/cron-station.log"
+APP="/Users/johnboby/Desktop/Openclaw/cron-station.py"
+URL="http://127.0.0.1:8791"
+
+if [[ -f "$PID_FILE" ]]; then
+  PID="$(cat "$PID_FILE" 2>/dev/null || true)"
+  if [[ -n "${PID:-}" ]] && kill -0 "$PID" 2>/dev/null; then
+    echo "Cron Station already running (pid $PID) at $URL"
+    open "$URL"
+    exit 0
+  fi
+fi
+
+nohup python3 -u "$APP" </dev/null >"$LOG_FILE" 2>&1 &
+echo $! >"$PID_FILE"
+sleep 1
+open "$URL"
+echo "Cron Station started at $URL (pid $(cat "$PID_FILE"))"
